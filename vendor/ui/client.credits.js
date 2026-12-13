@@ -27,7 +27,8 @@
  * beat.
  */
 window.__ModuleLoader__.load({
-  id: '@coreness/ui/client.credits.js',
+  id: '@coreness/ui',
+  chunk: 'client.credits.js',
   factory(require) {
     const React = require('react');
     const h = React.createElement;

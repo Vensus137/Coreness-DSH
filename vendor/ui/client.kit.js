@@ -7,7 +7,8 @@
  * carries the shape of the other library chunk beside the entry.
  */
 window.__ModuleLoader__.load({
-  id: '@coreness/ui/client.kit.js',
+  id: '@coreness/ui',
+  chunk: 'client.kit.js',
   factory(require) {
     const React = require('react');
     const h = React.createElement;

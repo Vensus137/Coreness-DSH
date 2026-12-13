@@ -7,7 +7,8 @@
  * note family (`noteTextOf`, `noteToneOf`, `noteReason`) is this file's.
  */
 window.__ModuleLoader__.load({
-  id: '@coreness/ui/client.mcp.draw.js',
+  id: '@coreness/ui',
+  chunk: 'client.mcp.draw.js',
   factory(require) {
     const React = require('react');
     const h = React.createElement;

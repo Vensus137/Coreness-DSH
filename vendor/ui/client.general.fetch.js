@@ -6,7 +6,8 @@
  * created before the section is seated. The acts it is handed are the section's; it owns only the drawing.
  */
 window.__ModuleLoader__.load({
-  id: '@coreness/ui/client.general.fetch.js',
+  id: '@coreness/ui',
+  chunk: 'client.general.fetch.js',
   factory(require) {
     const React = require('react');
     const h = React.createElement;

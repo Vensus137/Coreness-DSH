@@ -7,7 +7,8 @@
  * between mounts stand here, in this part's own closure, because this component is their only owner.
  */
 window.__ModuleLoader__.load({
-  id: '@coreness/ui/client.provider.section.js',
+  id: '@coreness/ui',
+  chunk: 'client.provider.section.js',
   factory(require) {
     const React = require('react');
     const h = React.createElement;

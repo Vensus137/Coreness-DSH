@@ -29,7 +29,8 @@
  * section that draws the control needs no style of its own for it.
  */
 window.__ModuleLoader__.load({
-  id: '@coreness/ui/client.picker.js',
+  id: '@coreness/ui',
+  chunk: 'client.picker.js',
   factory(require) {
     const React = require('react');
     const h = React.createElement;

@@ -20,7 +20,8 @@
  * the classes its own cards own.
  */
 window.__ModuleLoader__.load({
-  id: '@coreness/ui/client.general.js',
+  id: '@coreness/ui',
+  chunk: 'client.general.js',
   factory(require) {
     const React = require('react');
     const h = React.createElement;

@@ -8,7 +8,8 @@
  * for the same reason, in the chunk's own closure.
  */
 window.__ModuleLoader__.load({
-  id: '@coreness/ui/client.mcp.section.js',
+  id: '@coreness/ui',
+  chunk: 'client.mcp.section.js',
   factory(require) {
     const React = require('react');
     const h = React.createElement;

@@ -25,7 +25,8 @@
  * keep the list's own line of air. What is reserved on this page is the width of an answer strip, never its height.
  */
 window.__ModuleLoader__.load({
-  id: '@coreness/ui/client.gate.js',
+  id: '@coreness/ui',
+  chunk: 'client.gate.js',
   factory(require) {
     const React = require('react');
     const h = React.createElement;

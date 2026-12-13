@@ -8,7 +8,8 @@
  * there when it is called, because the parts depend on each other in a cycle.
  */
 window.__ModuleLoader__.load({
-  id: '@coreness/ui/client.mcp.signin.js',
+  id: '@coreness/ui',
+  chunk: 'client.mcp.signin.js',
   factory(require) {
     const React = require('react');
     const h = React.createElement;

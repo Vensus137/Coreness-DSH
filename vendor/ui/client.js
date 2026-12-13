@@ -66,12 +66,11 @@ window.__ModuleLoader__.load({
 /* The pane is what scrolls, so its gutter is reserved: a tall section must not shift the column when the
    platform's scrollbar appears. */
 .coreness-pane>*{width:100%;max-width:960px}
-/* One element deeper: the platform wraps every seat entry in a div carrying display:contents, so written for
-   the pane's children alone the column rule stops on that anchor and the section inside takes its own width. */
-.coreness-pane>[data-slot='coreness.section']>*{width:100%;max-width:960px}
 /* The empty seat, drawn only after the entry's chunk pulls have settled with no row. */
 .coreness-empty{color:var(--dsw-alias-label-tertiary);font-size:14px;line-height:22px;margin:0}
-.coreness-sectionBody{flex-direction:column;min-width:0;padding-top:28px;display:flex}
+/* The column's width stands on the section itself: the seat wraps every entry in display:contents anchors, so a
+   width written for the pane's children reaches no box on the way down to this root. */
+.coreness-sectionBody{width:100%;max-width:960px;flex-direction:column;min-width:0;padding-top:28px;display:flex}
 .coreness-card-body{flex-direction:column;gap:8px;min-width:0;display:flex}
 .coreness-card-box{border:.5px solid var(--dsw-alias-settings-card-stroke);background:var(--dsw-alias-settings-card-fill);border-radius:var(--dsw-radius-xl);flex-direction:column;gap:12px;padding:12px 14px;display:flex}
 .coreness-card-head{align-items:center;gap:10px;flex-wrap:nowrap;display:flex}
@@ -227,7 +226,7 @@ window.__ModuleLoader__.load({
           console.info(`${PACKAGE}: the version is not shown: the management gate is closed`);
           return undefined;
         }
-        const bundles = await ctx.remote.pluginManager.listBundles();
+        const bundles = await ctx.remote.pluginManager.listBundles({ names: [BUNDLE] });
         if (!bundles.ok) {
           console.error(`${PACKAGE}: the version was not read: ${bundles.error.code}: ${bundles.error.message}`);
           return undefined;
@@ -364,7 +363,7 @@ window.__ModuleLoader__.load({
         'remote.pluginManager',
         'remote.pluginInventory',
         'remote.llm',
-        'remote.session',
+        'remote.models',
         'remote.settings',
         'remote.credentials',
       ],

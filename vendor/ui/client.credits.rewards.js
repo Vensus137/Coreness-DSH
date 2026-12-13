@@ -8,7 +8,8 @@
  * entry reaches all of it through the one `shared`.
  */
 window.__ModuleLoader__.load({
-  id: '@coreness/ui/client.credits.rewards.js',
+  id: '@coreness/ui',
+  chunk: 'client.credits.rewards.js',
   factory(require) {
     const React = require('react');
     const h = React.createElement;

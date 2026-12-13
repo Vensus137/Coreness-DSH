@@ -12,7 +12,8 @@
  * is said in words (the servers file's own write is the include's and is not observed here).
  */
 window.__ModuleLoader__.load({
-  id: '@coreness/ui/client.mcp.js',
+  id: '@coreness/ui',
+  chunk: 'client.mcp.js',
   factory(require) {
     const React = require('react');
     const h = React.createElement;

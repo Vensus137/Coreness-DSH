@@ -4,6 +4,8 @@ The product's page: one client package, one entry, and package-local chunks serv
 
 The files sit at the package root, not under `src/`, because the platform's client loader fetches `client*.js` from the package root; the host half stands beside the chunks it serves.
 
+Each chunk registers through the platform's chunk form, `{ id: '@coreness/ui', chunk: 'client.<name>.js' }`: the served key `@coreness/ui/client.<name>.js` is what the platform derives from those two, never an id a file writes.
+
 ## What is here
 
 

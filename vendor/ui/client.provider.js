@@ -41,7 +41,8 @@
  * and not translated away.
  */
 window.__ModuleLoader__.load({
-  id: '@coreness/ui/client.provider.js',
+  id: '@coreness/ui',
+  chunk: 'client.provider.js',
   factory(require) {
     const React = require('react');
     const h = React.createElement;
@@ -412,7 +413,7 @@ window.__ModuleLoader__.load({
         if (!described.ok) return failed(described);
         credential = described.value[ref] ?? null;
       }
-      const catalog = await remote.session.modelCatalog();
+      const catalog = await remote.models.catalog();
       const group = catalog.ok ? catalog.value.groups.find((one) => one.id === ROUTE) ?? null : null;
       const failure = catalog.ok ? catalog.value.failures.find((one) => one.id === ROUTE) ?? null : null;
 

@@ -14,7 +14,7 @@ Coreness is the product for one DeepSeek Harness profile: a panel in the applica
 github:Vensus137/Coreness-DSH
 ```
 
-The install lands in the running profile, and a restart is asked for only where the application cannot apply the change in place. Nothing is built on the way in: the package is plain files, and its manifest declares no Harness version bound. The address is a git repository, so the install reads it with git — a machine without git cannot install it.
+The install lands in the running profile, and a restart is asked for only where the application cannot apply the change in place. Nothing is built on the way in: the package is plain files, and its manifest declares no Harness version bound. This release needs DeepSeek Harness 0.3.0-rc.1: on an older Harness the previous Coreness release is the one to run, and a newer Harness gets a patch that follows it. The address is a git repository, so the install reads it with git — a machine without git cannot install it.
 
 <details>
 <summary><b>By command line, and updates through the market</b></summary>

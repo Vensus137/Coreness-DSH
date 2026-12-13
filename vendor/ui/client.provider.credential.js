@@ -7,7 +7,8 @@
  * presses are the card's, and the acts that answer them are the section's, handed in.
  */
 window.__ModuleLoader__.load({
-  id: '@coreness/ui/client.provider.credential.js',
+  id: '@coreness/ui',
+  chunk: 'client.provider.credential.js',
   factory(require) {
     const React = require('react');
     const h = React.createElement;

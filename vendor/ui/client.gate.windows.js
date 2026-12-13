@@ -10,7 +10,8 @@
  * stands in, and the outcome vocabulary its own cards wear.
  */
 window.__ModuleLoader__.load({
-  id: '@coreness/ui/client.gate.windows.js',
+  id: '@coreness/ui',
+  chunk: 'client.gate.windows.js',
   factory(require) {
     const React = require('react');
     const h = React.createElement;

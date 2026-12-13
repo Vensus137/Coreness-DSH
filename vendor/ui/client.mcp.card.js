@@ -6,7 +6,8 @@
  * opens is the card's own, and the section keeps which one is open.
  */
 window.__ModuleLoader__.load({
-  id: '@coreness/ui/client.mcp.card.js',
+  id: '@coreness/ui',
+  chunk: 'client.mcp.card.js',
   factory(require) {
     const React = require('react');
     const h = React.createElement;

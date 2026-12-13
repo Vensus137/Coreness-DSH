@@ -1,6 +1,6 @@
 {
   "name": "@coreness/dsh",
-  "version": "0.11.4",
+  "version": "0.11.5",
   "private": true,
   "type": "module",
   "description": "The Coreness product for a DeepSeek Harness profile.",

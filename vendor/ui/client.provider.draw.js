@@ -9,7 +9,8 @@
  * The section's sheet is the entry's, and this file draws inside it.
  */
 window.__ModuleLoader__.load({
-  id: '@coreness/ui/client.provider.draw.js',
+  id: '@coreness/ui',
+  chunk: 'client.provider.draw.js',
   factory(require) {
     const React = require('react');
     const h = React.createElement;

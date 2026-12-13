@@ -6,7 +6,8 @@
  * before the section is seated. The acts it is handed are the section's; it owns nothing but the drawing.
  */
 window.__ModuleLoader__.load({
-  id: '@coreness/ui/client.general.card.js',
+  id: '@coreness/ui',
+  chunk: 'client.general.card.js',
   factory(require) {
     const React = require('react');
     const h = React.createElement;

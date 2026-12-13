@@ -52,11 +52,12 @@ export function encodeBody(plaintext) {
 /**
  * The blank line the wire's own joined strings are set apart by.
  *
- * Two places join with it: the top-level `system` string, where every system-role message is flattened
- * into one prompt (the shape the platform's serializer uses — `serializeMessages` returns
- * `systemParts.join('\n\n')` and `buildRequestBody` prefixes the caller's own prompt with the same
- * blank line) and one assistant turn's `reasoning_content`, where the field is a single string and the
- * pieces of a thought that arrived as several blocks are set apart rather than run together.
+ * Three places join with it: a system message's own text blocks, which would otherwise run together;
+ * the top-level `system` string, where every system-role message is flattened into one prompt (the
+ * shape the platform's serializer uses — `serializeMessages` returns `systemParts.join('\n\n')` and
+ * `buildRequestBody` prefixes the caller's own prompt with the same blank line); and one assistant
+ * turn's `reasoning_content`, where the field is a single string and the pieces of a thought that
+ * arrived as several blocks are set apart rather than run together.
  */
 export const BLANK_LINE = '\n\n'
 
@@ -204,11 +205,13 @@ function contentParts(blocks, where) {
 /**
  * The text of one system-role message, which is a prompt and nothing else.
  *
- * The platform writes a system message as text blocks alone (`createSystemMessage`), so a picture or
- * any other kind of block here is a shape this route has never met and is refused in words rather than
- * folded into the prompt.
+ * The platform writes a system message as text blocks alone (`createSystemMessage`) — one trimmed block
+ * per prompt contribution — and its own prompt serializer sets those blocks apart by a blank line and
+ * drops the empty ones. The same reading is done here: concatenated with no separator, a section's last
+ * word and the next section's first run together as one sentence. A picture or any other kind of block
+ * here is a shape this route has never met and is refused in words rather than folded into the prompt.
  * @param {object} message the harness system message
- * @returns {string} the prompt text of that message
+ * @returns {string} the prompt text of that message, its blocks trimmed and joined by a blank line
  */
 function systemTextOf(message) {
   // Every other role's reader accepts a string; the system role is the one shape the platform builds
@@ -218,15 +221,18 @@ function systemTextOf(message) {
     throw wireRefusal('a system message carries its content as a plain string; this route reads the platform\'s text blocks (the string is refused rather than dropped or read as a prompt)')
   }
   const blocks = Array.isArray(message.content) ? message.content : []
-  let text = ''
+  const texts = []
   for (const block of blocks) {
     if (block?.type === 'text') {
-      if (typeof block.text === 'string') text += block.text
+      if (typeof block.text === 'string') {
+        const text = block.text.trim()
+        if (text !== '') texts.push(text)
+      }
       continue
     }
     throw wireRefusal(`a system message carries a content block of a kind this route cannot represent: "${kindOf(block)}"`)
   }
-  return text
+  return texts.join(BLANK_LINE)
 }
 
 /**

@@ -113,7 +113,7 @@ async function repairFetchSelectionOnce(settings, warn) {
  */
 async function repairWhenSettled(ctx, settings, log, warn) {
   try {
-    const settled = ctx.root?.loader?.await?.()
+    const settled = ctx.get('loader')?.await?.()
     if (typeof settled?.then !== 'function') {
       log(`this composition carries no Loader to wait for, so the shared "${WEB_ROW}" row is read without waiting for every row to settle`)
     } else {

@@ -9,7 +9,8 @@
  * row's shape is turned into a write.
  */
 window.__ModuleLoader__.load({
-  id: '@coreness/ui/client.gate.limits.js',
+  id: '@coreness/ui',
+  chunk: 'client.gate.limits.js',
   factory(require) {
     const React = require('react');
     const h = React.createElement;

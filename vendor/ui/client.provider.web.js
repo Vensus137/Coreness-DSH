@@ -10,7 +10,8 @@
  * watcher; `readWeb` exists for the one thing a write needs that a render does not: a fresh revision.
  */
 window.__ModuleLoader__.load({
-  id: '@coreness/ui/client.provider.web.js',
+  id: '@coreness/ui',
+  chunk: 'client.provider.web.js',
   factory(require) {
     const React = require('react');
     const h = React.createElement;

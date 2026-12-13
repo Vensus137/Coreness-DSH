@@ -19,7 +19,8 @@
  * sections that ask read it here rather than declaring their own.
  */
 window.__ModuleLoader__.load({
-  id: '@coreness/ui/client.hold.js',
+  id: '@coreness/ui',
+  chunk: 'client.hold.js',
   factory: () => {
     /** How long every temporary answer on this page stands, in milliseconds: one number for a success and a refusal alike. */
     const NOTE_HOLD_MS = 3000;

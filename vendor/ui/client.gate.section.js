@@ -9,7 +9,8 @@
  * `cardOfPair`, `pairsOf`, `rowCard`), so no chunk reaches across another's module.
  */
 window.__ModuleLoader__.load({
-  id: '@coreness/ui/client.gate.section.js',
+  id: '@coreness/ui',
+  chunk: 'client.gate.section.js',
   factory(require) {
     const React = require('react');
     const h = React.createElement;
@@ -258,7 +259,7 @@ window.__ModuleLoader__.load({
            section beside this one reads the vendor's. A model the catalogue gains appears on the next mount. */
         React.useEffect(() => {
           let live = true;
-          ctx.remote.session.modelCatalog().then(
+          ctx.remote.models.catalog().then(
             (answer) => {
               if (!live) return;
               /* A refusal and a rejection are the same fact here: the catalogue was not read. An empty

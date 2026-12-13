@@ -8,7 +8,8 @@
  * the entry, and this file only reads what that answer carries.
  */
 window.__ModuleLoader__.load({
-  id: '@coreness/ui/client.provider.models.js',
+  id: '@coreness/ui',
+  chunk: 'client.provider.models.js',
   factory(require) {
     const React = require('react');
     const h = React.createElement;

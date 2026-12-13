@@ -7,7 +7,8 @@
  * node's own: the section presses, this part asks, and the drawing reads the record this part keeps.
  */
 window.__ModuleLoader__.load({
-  id: '@coreness/ui/client.provider.node.js',
+  id: '@coreness/ui',
+  chunk: 'client.provider.node.js',
   factory(require) {
     const React = require('react');
     const h = React.createElement;

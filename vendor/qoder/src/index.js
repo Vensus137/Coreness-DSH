@@ -152,6 +152,9 @@ async function repairSearchSelectionOnce(settings, warn) {
  * before a row it reads does; the platform's own boot-time migration waits for the same settle. A
  * composition without a Loader cannot wait, and one without the shared row has nothing to repair: both are
  * said in words rather than passed over, so a skipped repair is never mistaken for one that found nothing.
+ * The Loader is reached through the optional-service door (`ctx.get`), not as a context property: this
+ * plugin does not declare it, and a property read for a service the context did not declare throws
+ * instead of answering `undefined`.
  * @param {object} ctx the cordis context
  * @param {object} settings the platform's settings service
  * @param {(message: string) => void} log where the conditions of the place are said
@@ -160,7 +163,7 @@ async function repairSearchSelectionOnce(settings, warn) {
  */
 async function repairSearchWhenSettled(ctx, settings, log, warn) {
   try {
-    const settled = ctx.root?.loader?.await?.()
+    const settled = ctx.get('loader')?.await?.()
     if (typeof settled?.then !== 'function') {
       log(`this composition carries no Loader to wait for, so the shared "${WEB_ROW}" row is read without waiting for every row to settle`)
     } else {

@@ -89,7 +89,9 @@ async function serverFile(ctx) {
  */
 async function picture(ctx, trouble) {
   const file = await serverFile(ctx)
-  const schemas = ctx.tools.schemas()
+  /* The tools registry lists a root's entries, not every registration: a native root carries each
+     server's tools, a PTC root only its program entry. This list is the picture's only source. */
+  const tools = ctx.tools.getAll()
   const rows = file.entry === null ? [] : rowsOf(file.entry)
   return pictureOf({
     include: file.address === null
@@ -97,7 +99,7 @@ async function picture(ctx, trouble) {
       : { entryId: file.address, path: file.entry === null ? null : fileOf(file.entry), enabled: file.enabled, phase: file.phase },
     rows,
     inventory: file.inventory,
-    schemas,
+    tools,
     unable: file.unable,
     trouble,
     failures: await failuresOf(ctx, rows, file.inventory),

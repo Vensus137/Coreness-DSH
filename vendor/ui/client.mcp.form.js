@@ -6,7 +6,8 @@
  * section is seated; a form looks up the parts it draws when it draws them.
  */
 window.__ModuleLoader__.load({
-  id: '@coreness/ui/client.mcp.form.js',
+  id: '@coreness/ui',
+  chunk: 'client.mcp.form.js',
   factory(require) {
     const React = require('react');
     const h = React.createElement;

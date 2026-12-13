@@ -5,7 +5,7 @@
  * The picture is assembled from sources that are each owned elsewhere: the rows come from the
  * servers file through the Loader's own tree, the fiber phase and the platform's `readOnlyReason`
  * come from the plugin manager's inventory, the tools come from the tools service — whose
- * schemas carry no owner, so a tool is attributed to a server by the `mcp__<serverName>__` prefix
+ * definitions carry no owner, so a tool is attributed to a server by the `mcp__<serverName>__` prefix
  * the platform's own client builds — and the words about a server that cannot connect come
  * from the host's own logger, taken where the platform writes them. A tool of a server
  * this file does not declare — an ACP session's server, for instance — is therefore invisible here,
@@ -33,13 +33,13 @@ function serverOf(row) {
  * @param {object | null} input.include the include row (`entryId`, the path it mounts, its enablement)
  * @param {object[]} input.rows the rows of the file, as the tree holds them
  * @param {object[]} input.inventory the plugin manager's rows, joined by address
- * @param {object[]} input.schemas the tools service's schemas
+ * @param {object[]} input.tools the tools service's definitions
  * @param {string | null} input.unable why the file could not be read at all, when it could not
  * @param {object | null} input.trouble the host's own lines about the servers, as they were kept
  * @param {Map<string, object>} input.failures the reason of every row the inventory reports as failed
  * @returns {object} the picture
  */
-export function pictureOf({ include = null, rows = [], inventory = [], schemas = [], unable = null, trouble = null, failures = new Map() } = {}) {
+export function pictureOf({ include = null, rows = [], inventory = [], tools = [], unable = null, trouble = null, failures = new Map() } = {}) {
   const file = {
     entryId: include?.entryId ?? null,
     path: include?.path ?? null,
@@ -84,7 +84,7 @@ export function pictureOf({ include = null, rows = [], inventory = [], schemas =
     reason: null,
     rows: rows.map((row, at) => {
       const word = words.get(servers[at]) ?? null
-      return rowOf(row, byAddress.get(row.entryId) ?? null, schemas, servers[at], speaks(word, now) ? word : null, failures.get(String(row.entryId ?? '')) ?? null)
+      return rowOf(row, byAddress.get(row.entryId) ?? null, tools, servers[at], speaks(word, now) ? word : null, failures.get(String(row.entryId ?? '')) ?? null)
     }),
   }
 }
@@ -96,13 +96,13 @@ export function pictureOf({ include = null, rows = [], inventory = [], schemas =
  * the form refuses to shape it rather than substituting fields it does not have.
  * @param {object} row the row as the tree holds it
  * @param {object | null} live the same row as the plugin manager reports it
- * @param {object[]} schemas the tools service's schemas
+ * @param {object[]} tools the tools service's definitions
  * @param {string | null} server the server name of this row
  * @param {object | null} word the newest line of the host that names this server and still speaks for it
  * @param {object | null} failure the platform's own record, when the row's fiber failed
  * @returns {object} the row
  */
-function rowOf(row, live, schemas, server, word, failure) {
+function rowOf(row, live, tools, server, word, failure) {
   const config = row.config ?? {}
   const shape = row.module === MCP_MODULE
   /* What the row connects by: the platform's own transport, read from the row and never stored. */
@@ -136,9 +136,9 @@ function rowOf(row, live, schemas, server, word, failure) {
     phase: live?.fiberPhase ?? null,
     readOnlyReason: live?.readOnlyReason ?? null,
     tools: shape && server !== null
-      ? schemas
-        .filter((schema) => String(schema?.name ?? '').startsWith(publicPrefix(server)))
-        .map((schema) => ({ name: String(schema.name), label: rawToolName(schema.name, server) }))
+      ? tools
+        .filter((tool) => String(tool?.name ?? '').startsWith(publicPrefix(server)))
+        .map((tool) => ({ name: String(tool.name), label: rawToolName(tool.name, server) }))
       : [],
     /* The host's own last word about this server, when it was a warning or an error — the reason a row
        looks like a row with no tools, in the platform's own words rather than a guess of ours. The
