@@ -1,6 +1,6 @@
 {
   "name": "@coreness/dsh",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "private": true,
   "type": "module",
   "description": "The Coreness product for a DeepSeek Harness profile.",
@@ -17,7 +17,8 @@
     "@coreness/rate-gate": "file:./vendor/rate-gate",
     "@coreness/team": "file:./vendor/team",
     "@coreness/fetch": "file:./vendor/fetch",
-    "@coreness/proxy": "file:./vendor/proxy"
+    "@coreness/proxy": "file:./vendor/proxy",
+    "@coreness/tidy": "file:./vendor/tidy"
   },
   "exports": {
     "./locale/*.json": "./locale/*.json",

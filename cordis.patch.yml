@@ -1,4 +1,4 @@
-# The bundle's rows: the page, the rules, MCP, OAuth, the Qoder route, the media tools, the rate gate, the page fetch and its proxy.
+# The bundle's rows: the page, the rules, MCP, OAuth, the Qoder route, the media tools, the rate gate, the page fetch, its proxy and the temporary-files cleanup.
 - insert:
     - id: coreness-ui
       name: '@coreness/ui'
@@ -40,6 +40,8 @@
       name: '@coreness/fetch'
     - id: coreness-proxy
       name: '@coreness/proxy'
+    - id: coreness-tidy
+      name: '@coreness/tidy'
 # The Agent Team's own rows belong to the platform's bundle: one row id has one owner, and a profile that
 # carries both bundles would declare `agent-team` twice — the Loader keeps the last, and the profile's
 # editor refuses to write a row two layers answer for. The product adds its ceiling door and its paragraph,

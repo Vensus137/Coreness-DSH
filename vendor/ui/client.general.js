@@ -1,13 +1,15 @@
 /**
  * The General page: the product's small settings, one subject per card.
  *
- * The page exists for a setting that deserves a control but not a page of its own, and it carries three
+ * The page exists for a setting that deserves a control but not a page of its own, and it carries four
  * subjects. The Agent Team's card is the two switches that let the product's own text — and the review
  * paragraph that rides inside it — stand in place of the platform's wait sentence of the team policy, and
  * it says when the team is not mounted. The Page fetch card is one check over the platform's shared `web`
  * row: on, page fetches are served by the product's own provider; off, the platform's own fetch stands
  * untouched. The proxy card writes the product row's two switches and its URL, shows the URL back in its
- * field and asks the proxy's own route to check it.
+ * field and asks the proxy's own route to check it. The Temporary files card switches the product's
+ * cleanup of old entries in each workspace's `tmp` folder and saves the age that decides which entries are
+ * old; the tidy route answers the picture its controls read.
  *
  * The namespace each switch writes is the host's own answer (`ns`): the row's id in the composition lives in
  * the composition, and a copy of it here would drift. Every write is followed by a read of what it wrote —
@@ -37,6 +39,11 @@ window.__ModuleLoader__.load({
     const ROUTE = '/api/coreness.team';
     /** The host route that answers the proxy's picture and runs its check. */
     const PROXY_ROUTE = '/api/coreness.proxy';
+    /** The host route that answers the temporary-files picture. */
+    const TIDY_ROUTE = '/api/coreness.tidy';
+    /** The temporary-files age bounds the card falls back to when a picture does not carry them. */
+    const TIDY_MIN_DAYS = 1;
+    const TIDY_MAX_DAYS = 3650;
     /** The platform's shared row the page fetch check writes: its id is the platform's own, not this page's. */
     const WEB_NS = 'web';
     /** The product's fetch provider in the shared row, and the platform's own provider the off state names. */
@@ -80,6 +87,17 @@ window.__ModuleLoader__.load({
       'proxy.check': 'Check proxy',
       'proxy.checking': 'Checking…',
       'proxy.notAvailable': 'Not available',
+      /* The temporary-files card: the cleanup switch and the age its own Save commits. The hint carries
+         the rule and the warning; the problem sentence is what a refused age repeats in the console. */
+      'tidy.title': 'Temporary files',
+      'tidy.label': 'Clean old temporary files',
+      'tidy.field': 'Older than',
+      'tidy.unit': 'days',
+      'tidy.save': 'Save',
+      'tidy.hint': 'On, a whole top-level folder or file in each workspace\'s tmp folder is removed when the newest modification time in it and its contents is older than the age below. Runs when switched on, when a changed age is saved while on, and otherwise at most once a day. Deletion cannot be undone.',
+      'tidy.problem': 'The age must be a whole number from 1 to 3650 days.',
+      'tidy.notAvailable': 'Not available',
+      'tidy.unreachable': 'The temporary-files route could not be reached.',
       /* The one sentence a refused URL repeats — the same shape the host's check parses from the value in
          force. */
       'proxy.reason': 'The proxy URL must be an http or https address: http(s)://[user:pass@]host:port.',
@@ -274,6 +292,53 @@ window.__ModuleLoader__.load({
     /** The URL a picture carries into the field: the stored value, or nothing while none is configured. */
     const urlOf = (picture) => (typeof picture?.url === 'string' ? picture.url : '');
 
+    /** The days a tidy picture carries into the field's draft: the stored number as text, or nothing. */
+    const daysTextOf = (picture) => (picture?.days === undefined || picture?.days === null ? '' : String(picture.days));
+
+    /** The age bounds a tidy picture carries, the host schema's own when a malformed read leaves them out. */
+    function tidyBoundsOf(picture) {
+      return {
+        min: Number.isInteger(picture?.minDays) ? picture.minDays : TIDY_MIN_DAYS,
+        max: Number.isInteger(picture?.maxDays) ? picture.maxDays : TIDY_MAX_DAYS,
+      };
+    }
+
+    /**
+     * The days a draft names, or null for a draft that names no age the host can take: an empty field, a
+     * value that is not a whole number, and a value outside the picture's bounds are the same refusal.
+     * The draft is the field's text; what is written is the number it names.
+     */
+    function tidyDaysOf(draft, picture) {
+      const text = String(draft ?? '').trim();
+      if (text === '') return null;
+      const value = Number(text);
+      const { min, max } = tidyBoundsOf(picture);
+      return Number.isInteger(value) && value >= min && value <= max ? value : null;
+    }
+
+    /** Whether a draft is invalid for the picture in hand; with no picture there is no age to judge. */
+    const tidyProblemOf = (draft, picture) => (picture === null || picture === undefined
+      ? false
+      : tidyDaysOf(draft, picture) === null);
+
+    /**
+     * The temporary-files picture from its own route: the switch, the stored age, whether this profile
+     * lets the page write the row, and the bounds the host schema takes. A route that is not served is a
+     * composition without the host half, and the card says so in its strip; any other refusal is a read
+     * that failed.
+     */
+    async function readTidy() {
+      const answer = await reach({ method: 'GET' }, TIDY_ROUTE, t('tidy.unreachable'));
+      if (answer.status === 404) return { missing: true, value: null };
+      if (!answer.ok) throw new Error(`${TIDY_ROUTE} answered ${answer.status} ${answer.statusText}`);
+      const payload = await answer.json();
+      if (payload?.ok !== true) throw new Error(payload?.error?.message ?? `${TIDY_ROUTE} refused the read`);
+      if (payload.value === null || typeof payload.value !== 'object') {
+        throw new Error(`${TIDY_ROUTE} answered no picture`);
+      }
+      return { missing: false, value: payload.value };
+    }
+
     /** The one reachability check of the configured proxy: the body names the action and nothing else. */
     async function checkProxy() {
       const answer = await reach({
@@ -298,6 +363,21 @@ window.__ModuleLoader__.load({
       const row = rowOf(document, ns);
       if (row === undefined) throw new Error(`${String(ns)} is not a settings row this profile carries`);
       const written = await remote.settings.mutate(ns, [{ op: 'set', path: [field], value: on }], row.revision);
+      if (!written.ok) throw new Error(written.error?.message ?? 'the settings service refused the write');
+      return written.value;
+    }
+
+    /**
+     * One write of one temporary-files field. The revision is read at the press, not carried from the
+     * card's picture: the row's volatile fields are reachable from the platform's settings page too, and
+     * the picture the card holds may be older than the press. The checkbox writes only `enabled`; the age
+     * press writes only `days`, as the number the draft names.
+     */
+    async function writeTidyField(remote, ns, field, value) {
+      const document = await readDocument(remote);
+      const row = rowOf(document, ns);
+      if (row === undefined) throw new Error(`${String(ns)} is not a settings row this profile carries`);
+      const written = await remote.settings.mutate(ns, [{ op: 'set', path: [field], value }], row.revision);
       if (!written.ok) throw new Error(written.error?.message ?? 'the settings service refused the write');
       return written.value;
     }
@@ -366,24 +446,33 @@ window.__ModuleLoader__.load({
     let lastRead = null;
 
     /** The state a mount starts from: the last picture when one stands, and the skeleton when none does. */
-    const startState = () => (lastRead === null
-      ? {
+    const startState = () => {
+      if (lastRead === null) {
+        return {
           status: 'loading', value: null, note: null,
           prompt: null, promptBusy: false, promptFault: false, beatFault: false, readFault: false,
           fetch: null, fetchBusy: false, fetchRead: 'loading', fetchNote: null,
           proxy: null, proxyMissing: false, proxyFault: false, proxyBusy: null, proxyNote: null,
           proxyField: '', proxyInvalid: false,
-        }
-      : {
-          status: 'ready', value: lastRead.value, note: null,
-          prompt: lastRead.prompt, promptBusy: false, promptFault: false, beatFault: false, readFault: false,
-          fetch: lastRead.fetch, fetchBusy: false, fetchRead: 'loading', fetchNote: null,
-          proxy: lastRead.proxy, proxyMissing: lastRead.proxyMissing, proxyFault: false, proxyBusy: null,
-          proxyNote: null, proxyField: urlOf(lastRead.proxy), proxyInvalid: false,
-        });
+          tidy: null, tidyMissing: false, tidyFault: false, tidyBusy: null, tidyNote: null,
+          tidyDraft: '', tidyInvalid: false,
+        };
+      }
+      const tidyDraft = daysTextOf(lastRead.tidy);
+      return {
+        status: 'ready', value: lastRead.value, note: null,
+        prompt: lastRead.prompt, promptBusy: false, promptFault: false, beatFault: false, readFault: false,
+        fetch: lastRead.fetch, fetchBusy: false, fetchRead: 'loading', fetchNote: null,
+        proxy: lastRead.proxy, proxyMissing: lastRead.proxyMissing, proxyFault: false, proxyBusy: null,
+        proxyNote: null, proxyField: urlOf(lastRead.proxy), proxyInvalid: false,
+        tidy: lastRead.tidy ?? null, tidyMissing: lastRead.tidyMissing === true, tidyFault: false,
+        tidyBusy: null, tidyNote: null, tidyDraft,
+        tidyInvalid: tidyProblemOf(tidyDraft, lastRead.tidy ?? null),
+      };
+    };
 
     /** The page as it stands: every card reads on its own path, and every press is read back. */
-    function GeneralSection({ kit, ctx, hold, card, more }) {
+    function GeneralSection({ kit, ctx, hold, card, more, tidy }) {
       useStyles();
       /* The dot and the corner word the fetch cards draw are the kit's status surface, and its sheet is
          inserted only by the hold: a section that drew them without it would paint an unstyled span. */
@@ -392,17 +481,19 @@ window.__ModuleLoader__.load({
       const draw = React.useMemo(() => {
         const team = card.create({ t });
         const fetchCards = more.create({ t, kit });
-        return (state, act) => team.draw(state, act, fetchCards.cards(state, act));
-      }, [card, more, kit]);
+        const tidyCards = tidy.create({ t, kit });
+        return (state, act) => team.draw(state, act, [...fetchCards.cards(state, act), ...tidyCards.cards(state, act)]);
+      }, [card, more, tidy, kit]);
       const [state, setState] = React.useState(startState);
 
       /** The console's door is the kit's: one subject, one place, said where the answer arrived. */
       const say = React.useCallback((reason) => kit.statusDetail(t('team.title'), reason), [kit]);
       const sayFetch = React.useCallback((reason) => kit.statusDetail(t('fetch.title'), reason), [kit]);
       const sayProxy = React.useCallback((reason) => kit.statusDetail(t('proxy.title'), reason), [kit]);
+      const sayTidy = React.useCallback((reason) => kit.statusDetail(t('tidy.title'), reason), [kit]);
 
       /** Which read of a card is the newest: an answer that is no longer the newest does not publish. */
-      const newestRead = React.useRef({ team: 0, fetch: 0, proxy: 0 });
+      const newestRead = React.useRef({ team: 0, fetch: 0, proxy: 0, tidy: 0 });
       const nextRead = React.useCallback((card) => {
         newestRead.current[card] += 1;
         return newestRead.current[card];
@@ -412,7 +503,7 @@ window.__ModuleLoader__.load({
        * verdict — goes by itself, and a second note in the same card replaces the first without leaving a
        * timer behind. Each card owns its timer, so one card's word never takes another's. It is armed after
        * the state was set and never inside an updater. */
-      const noteTimers = React.useRef({ team: null, fetch: null, proxy: null });
+      const noteTimers = React.useRef({ team: null, fetch: null, proxy: null, tidy: null });
       const armHold = React.useCallback((which = 'team') => {
         const timer = noteTimers.current[which];
         if (timer !== null) clearTimeout(timer);
@@ -420,7 +511,8 @@ window.__ModuleLoader__.load({
           noteTimers.current[which] = null;
           setState((now) => (which === 'team'
             ? { ...now, note: null }
-            : which === 'fetch' ? { ...now, fetchNote: null } : { ...now, proxyNote: null }));
+            : which === 'fetch' ? { ...now, fetchNote: null }
+              : which === 'tidy' ? { ...now, tidyNote: null } : { ...now, proxyNote: null }));
         }, hold.NOTE_HOLD_MS);
       }, [hold]);
       React.useEffect(() => () => {
@@ -440,8 +532,10 @@ window.__ModuleLoader__.load({
           fetch: state.fetch,
           proxy: state.proxy,
           proxyMissing: state.proxyMissing,
+          tidy: state.tidy,
+          tidyMissing: state.tidyMissing,
         };
-      }, [state.status, state.value, state.prompt, state.fetch, state.proxy, state.proxyMissing]);
+      }, [state.status, state.value, state.prompt, state.fetch, state.proxy, state.proxyMissing, state.tidy, state.tidyMissing]);
 
       /** The team card's read: the route's picture, and the switch's row in the namespace it names. The
        * settings row failing is said on the console and costs only the switch: the team was read, and a card
@@ -516,6 +610,43 @@ window.__ModuleLoader__.load({
         }
       }, [nextRead, sayProxy]);
 
+      /**
+       * The temporary-files card's read: its own route's picture. A route that is not served is a
+       * composition without the host half — the card says `Not available` — not a read that failed. The
+       * field follows the picture's age until the reader edits it: an untouched draft takes the new read,
+       * a reader's draft stays theirs; whether it is invalid is judged against the picture now in hand.
+       */
+      const readTidyNow = React.useCallback(async () => {
+        const ticket = nextRead('tidy');
+        try {
+          const answer = await readTidy();
+          if (newestRead.current.tidy === ticket) {
+            setState((now) => {
+              if (answer.missing) {
+                return { ...now, tidy: null, tidyMissing: true, tidyFault: false, tidyInvalid: false };
+              }
+              const picture = answer.value;
+              const draft = now.tidyDraft !== daysTextOf(now.tidy) ? now.tidyDraft : daysTextOf(picture);
+              return {
+                ...now,
+                tidy: picture,
+                tidyMissing: false,
+                tidyFault: false,
+                tidyDraft: draft,
+                tidyInvalid: tidyProblemOf(draft, picture),
+              };
+            });
+          }
+          return answer;
+        } catch (error) {
+          if (newestRead.current.tidy === ticket) {
+            sayTidy(reasonOf(error));
+            setState((now) => ({ ...now, tidyFault: true }));
+          }
+          throw error;
+        }
+      }, [nextRead, sayTidy]);
+
       React.useEffect(() => {
         let live = true;
         const teamTicket = nextRead('team');
@@ -585,21 +716,23 @@ window.__ModuleLoader__.load({
         };
       }, [ctx, nextRead, readTeam, say]);
 
-      /* The two fetch cards ask their own doors when the section mounts: a failure lands on its own card,
-         and the console keeps the reason the strip's word cannot carry. */
+      /* The fetch, proxy and temporary-files cards ask their own doors when the section mounts: a failure
+         lands on its own card, and the console keeps the reason the strip's word cannot carry. */
       React.useEffect(() => {
         void readFetchNow().catch(() => {});
         void readProxyNow().catch(() => {});
-      }, [readFetchNow, readProxyNow]);
+        void readTidyNow().catch(() => {});
+      }, [readFetchNow, readProxyNow, readTidyNow]);
 
-      /* The settings document's move is both fetch cards' news — the platform's own page writes the shared
-         selection, and the proxy's switch is a settings row too — while the credential store's announcements
-         change only whether a URL is configured. A route that is not served answers the same as a picture
-         every time, so the read is repeated with the rest. */
+      /* The settings document's move is the fetch, proxy and temporary-files cards' news — the platform's own
+         page writes the shared selection and the two product rows too — while the credential store's
+         announcements change only whether a URL is configured. A route that is not served answers the same as
+         a picture every time, so the read is repeated with the rest. */
       React.useEffect(() => {
         const reread = () => {
           void readFetchNow().catch(() => {});
           void readProxyNow().catch(() => {});
+          void readTidyNow().catch(() => {});
         };
         const rereadProxy = () => {
           void readProxyNow().catch(() => {});
@@ -613,7 +746,7 @@ window.__ModuleLoader__.load({
           for (const dispose of disposers) dispose();
           offReset();
         };
-      }, [ctx, readFetchNow, readProxyNow]);
+      }, [ctx, readFetchNow, readProxyNow, readTidyNow]);
 
       /* The patch's outcome changes at the next team assembly, and no client announcement follows it: while
          the switch is on, the route is asked on the page's own beat, so "the patch is inactive" appears with
@@ -788,6 +921,89 @@ window.__ModuleLoader__.load({
       };
 
       /**
+       * The temporary-files switch: one write of `enabled`, with the revision read at the press; the
+       * picture is read back after it. A failed write leaves the box where the picture has it, says `Not
+       * saved`, and puts the reason on the console.
+       */
+      const pressTidySwitch = async (on) => {
+        const picture = state.tidy;
+        if (picture === null || picture.editable !== true || state.tidyFault === true || state.tidyBusy !== null) return;
+        setState((now) => ({ ...now, tidyBusy: 'switch', tidyNote: null }));
+        let wrote = false;
+        try {
+          await writeTidyField(ctx.remote, picture.ns, 'enabled', on);
+          wrote = true;
+        } catch (error) {
+          sayTidy(reasonOf(error));
+        }
+        setState((now) => ({
+          ...now,
+          tidyNote: wrote
+            ? { tone: 'done', text: t('state.saved') }
+            : { tone: 'fault', text: t('state.refused') },
+        }));
+        armHold('tidy');
+        try {
+          await readTidyNow();
+        } catch (error) {
+          /* The card says `Not read`; the write's word keeps its hold. */
+        }
+        setState((now) => ({ ...now, tidyBusy: null }));
+      };
+
+      /**
+       * Save the age: the draft is judged before anything leaves the browser — a whole number inside the
+       * picture's bounds — and the write carries that number, never the text. The picture and the field are
+       * read back after it: a landed save leaves the field on the age just stored; a refusal keeps the draft
+       * and says `Not saved`, the reason going to the console.
+       */
+      const saveTidyDays = async () => {
+        const picture = state.tidy;
+        if (picture === null || picture.editable !== true || state.tidyFault === true || state.tidyBusy !== null) return;
+        const days = tidyDaysOf(state.tidyDraft, picture);
+        if (days === null) {
+          sayTidy(t('tidy.problem'));
+          setState((now) => ({
+            ...now,
+            tidyInvalid: true,
+            tidyNote: { tone: 'fault', text: t('state.refused') },
+          }));
+          armHold('tidy');
+          return;
+        }
+        setState((now) => ({ ...now, tidyBusy: 'save', tidyNote: null }));
+        let wrote = false;
+        try {
+          await writeTidyField(ctx.remote, picture.ns, 'days', days);
+          wrote = true;
+        } catch (error) {
+          sayTidy(reasonOf(error));
+        }
+        setState((now) => ({
+          ...now,
+          tidyNote: wrote
+            ? { tone: 'done', text: t('state.saved') }
+            : { tone: 'fault', text: t('state.refused') },
+        }));
+        armHold('tidy');
+        let after = null;
+        try {
+          after = await readTidyNow();
+        } catch (error) {
+          /* The card says `Not read`; the write's word keeps its hold. */
+        }
+        if (wrote && after !== null && !after.missing) {
+          const stored = daysTextOf(after.value);
+          setState((now) => ({
+            ...now,
+            tidyDraft: stored,
+            tidyInvalid: tidyProblemOf(stored, after.value),
+          }));
+        }
+        setState((now) => ({ ...now, tidyBusy: null }));
+      };
+
+      /**
        * One check of the configured URL: the verdict stands in the card's strip for the page's hold, and the
        * host's reason goes to the console. The check writes nothing, so the dot and the switches keep the
        * values they were read with.
@@ -881,6 +1097,16 @@ window.__ModuleLoader__.load({
           if (state.proxy?.configured !== true) return;
           void runCheck();
         },
+        tidyEnabled: (on) => void pressTidySwitch(on),
+        /* The age is a draft: typing writes nothing; it is judged against the picture now in hand, and only
+           the Save press turns a valid draft into the number the row takes. */
+        tidyField: (text) => setState((now) => ({
+          ...now,
+          tidyDraft: text,
+          tidyInvalid: tidyProblemOf(text, now.tidy),
+          tidyNote: null,
+        })),
+        saveTidy: () => void saveTidyDays(),
       };
       return draw(state, act);
     }
@@ -893,6 +1119,8 @@ window.__ModuleLoader__.load({
     const CARD = require.async('./client.general.card.js');
     /** The two fetch cards' own drawing. */
     const CARDS = require.async('./client.general.fetch.js');
+    /** The temporary-files card's own drawing. */
+    const TIDY = require.async('./client.general.tidy.js');
 
     return {
       /** Register the page into the seat the entry declares. */
@@ -907,8 +1135,8 @@ window.__ModuleLoader__.load({
         pluginCtx.effect(() => {
           let live = true;
           let armed = null;
-          Promise.all([KIT, HOLD, CARD, CARDS]).then(
-            ([kit, hold, card, more]) => {
+          Promise.all([KIT, HOLD, CARD, CARDS, TIDY]).then(
+            ([kit, hold, card, more, tidy]) => {
               if (!live) return;
               armed = pluginCtx.slots.inject(SEAT, () => pluginCtx.slots.register({
                 name: SEAT,
@@ -916,7 +1144,7 @@ window.__ModuleLoader__.load({
                 order: 0,
                 label: () => t('section'),
                 locale: NS,
-              }, () => h(GeneralSection, { kit, hold, card, more, ctx: pluginCtx })));
+              }, () => h(GeneralSection, { kit, hold, card, more, tidy, ctx: pluginCtx })));
             },
             (error) => {
               console.error(`${PACKAGE}: a chunk for the General section did not arrive: ${error?.message ?? error}`);

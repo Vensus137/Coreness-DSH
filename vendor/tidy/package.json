@@ -1,0 +1,24 @@
+{
+  "name": "@coreness/tidy",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Temporary-files cleanup for connected DSH workspaces: the age rule, the guarded removal, the day schedule and the settings route.",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "dsh": "*"
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "~3.18.4"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "*",
+    "@deepseek-ai/dsh-home-paths": "*"
+  }
+}

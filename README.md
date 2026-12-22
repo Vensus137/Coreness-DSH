@@ -43,15 +43,17 @@ Updates go through the application's **Discover** tab: switch *Custom plugin ind
 
 - **The Agent team, on the General page** — two switches that put the product's paragraph in place of the platform's wait sentence for the team and add the review paragraph after it; the team is the platform's — enabled per session in the platform's own UI — and every other line stays as it wrote it.
 
-  ![The General page: the Agent team card, the Page fetch card, and the Proxy card with the URL line above its two switches](https://gist.githubusercontent.com/Vensus137/776e4d247aef014e32bceb810fdeae21/raw/410b202cc83345ebaeac891d46d8b23cb58c93c0/general.png)
+  ![The General page: the Agent team card, the Page fetch card, the Proxy card with the URL line above its two switches, and the Temporary files card with its cleanup switch and age field](https://gist.githubusercontent.com/Vensus137/776e4d247aef014e32bceb810fdeae21/raw/410b202cc83345ebaeac891d46d8b23cb58c93c0/general.png)
 
 - **The page fetch and its proxy, on the General page** — *Use the improved page fetch* sends page fetches through the product's own provider: the platform's HTTP fetch with a browser identity and a wider body. *Proxy for page fetch* sends a fetch through the HTTP proxy once the proxy answers a quick reachability check: a proxy that fails the check leaves the fetch direct, while one that fails during the fetch is reported as the error, not retried; a call left with no time for the check runs through the stored proxy unchecked — unless the whole traffic is on. *Proxy all traffic* sends every request the harness itself makes — the model, search, page fetch, MCP connections and the market — through the same proxy at once, while the app's own pages, its built-in browser included, stay outside it. All three stand off by default; the URL is kept by the platform's credential store, shown back in the card's field, and checked from the card.
+
+- **The temporary-files cleanup, on the General page** — an opt-in switch in the Temporary files card: when on, it removes a whole top-level file or folder in each registered workspace's `tmp` folder whose newest modification, its own and everything beneath it, is older than the chosen age of 1 to 3650 days. Off by default with a 10-day age; it runs at most once every 24 hours, catches up when the application opens, and starts at once when switched on or when a changed age is saved while on. It deletes only inside those `tmp` folders, leaves the `tmp` folders themselves in place and does not follow links. There is no report and no Clean now button; deletion cannot be undone.
 
 - **The rules of the tree, in force** — the conventions the product's own tree works by, as one prompt section in the platform's registry: every request of the profile carries them, and no compaction can take them out of the model's sight.
 
 ## What lands
 
-The repository is the bundle: behind it stand the packages it names — the panel, the rules, MCP, the OAuth sign-in, the Qoder route, the media tools, the rate limiter, the team card, the page fetch and its proxy — each its own plugin, so a profile switches off the ones it does not use on the application's own Plugins page. Nothing is fetched from the product's side; what the page shows is read from the profile and the account it names.
+The repository is the bundle: behind it stand the packages it names — the panel, the rules, MCP, the OAuth sign-in, the Qoder route, the media tools, the rate limiter, the team card, the page fetch, its proxy and the temporary-files cleanup — each its own plugin, so a profile switches off the ones it does not use on the application's own Plugins page. Nothing is fetched from the product's side; what the page shows is read from the profile and the account it names.
 
 ## License
 
