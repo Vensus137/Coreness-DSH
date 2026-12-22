@@ -1,4 +1,4 @@
-# The bundle's rows: the page, the rules, MCP, OAuth, the Qoder route, the rate gate, the page fetch and its proxy.
+# The bundle's rows: the page, the rules, MCP, OAuth, the Qoder route, the media tools, the rate gate, the page fetch and its proxy.
 - insert:
     - id: coreness-ui
       name: '@coreness/ui'
@@ -32,6 +32,8 @@
             initialDelayMs: 500
             maxDelayMs: 10000
             jitterRatio: 0.1
+    - id: coreness-media
+      name: '@coreness/media'
     - id: coreness-rate-gate
       name: '@coreness/rate-gate'
     - id: coreness-fetch

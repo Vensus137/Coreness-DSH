@@ -2,9 +2,9 @@
 
 [![Telegram](https://img.shields.io/badge/Telegram-%40Vensus137-26A5E4?logo=telegram&logoColor=white)](https://t.me/Vensus137)
 
-![The Coreness page: the rail with General, MCP, Qoder and Rate limiter, the MCP section open — one card per server](https://gist.githubusercontent.com/Vensus137/776e4d247aef014e32bceb810fdeae21/raw/410b202cc83345ebaeac891d46d8b23cb58c93c0/hero.png)
+![The Coreness page: the rail, the MCP section open — one card per server](https://gist.githubusercontent.com/Vensus137/776e4d247aef014e32bceb810fdeae21/raw/410b202cc83345ebaeac891d46d8b23cb58c93c0/hero.png)
 
-Coreness is the product for one DeepSeek Harness profile: a panel in the application's sidebar, whose rail holds the sections for its General page, the profile's MCP servers, its Qoder provider, its rate limits and usage.
+Coreness is the product for one DeepSeek Harness profile: a panel in the application's sidebar, whose rail holds five sections: the General page, the profile's MCP servers, the Qoder provider, Media — the QwenCloud image and video models — and rate limits and usage.
 
 ## Install
 
@@ -14,7 +14,7 @@ Coreness is the product for one DeepSeek Harness profile: a panel in the applica
 github:Vensus137/Coreness-DSH
 ```
 
-The install lands in the running profile, and a restart is asked for only where the application cannot apply the change in place. Nothing is built on the way in: the package is plain files, and its manifest declares no Harness version bound. This release needs DeepSeek Harness 0.3.0-rc.1: on an older Harness the previous Coreness release is the one to run, and a newer Harness gets a patch that follows it. The address is a git repository, so the install reads it with git — a machine without git cannot install it.
+The install lands in the running profile, and a restart is asked for only where the application cannot apply the change in place. Nothing is built on the way in: the package is plain files, and its manifest declares no Harness version bound. This release needs DeepSeek Harness 0.3.0-rc.4: on an older Harness the previous Coreness release is the one to run, and a newer Harness gets a patch that follows it. The address is a git repository, so the install reads it with git — a machine without git cannot install it.
 
 <details>
 <summary><b>By command line, and updates through the market</b></summary>
@@ -36,6 +36,7 @@ Updates go through the application's **Discover** tab: switch *Custom plugin ind
   ![A close-up of the notes card in the MCP section: its switch flipped on, its tools appearing, and the counter moving from two servers on to three](https://gist.githubusercontent.com/Vensus137/776e4d247aef014e32bceb810fdeae21/raw/410b202cc83345ebaeac891d46d8b23cb58c93c0/mcp-switch.gif)
 
 - **The Qoder models** — the account's own, each with the reasoning levels it accepts and the output budget it allows; the token is entered once, in the Qoder section, and kept by the platform's own store.
+- **Images and video** — the Media section carries the QwenCloud Token Plan key card and two independent generation cards, Images and Video: each has a checkbox and its chosen models, added from the host's model picker one row at a time, and both start off and empty. A kind's tools stand only when its checkbox is on and its list holds at least one model; the page itself shows no prices or model details. The agent can then list the active models, generate or edit images (the images return in its result), make a video from text, a first or last frame or reference images, wait for it or continue it by task id, and find a lost task in the recent list. Files are saved where the agent chooses, under unique names with a JSON sidecar beside each; a video task keeps a record under `.tasks/`. In the tool results and the model catalog, credits are shown only as measured anchors — the exact configurations measured — otherwise as `not measured`; there is no budget or credit limit. The key is the QwenCloud Token Plan key, kept separately from the LLM provider key, and the plan covers interactive agent sessions only. A video stays a plain MP4: no frames or contact sheet are made.
 - **A limiter that waits instead of refusing** — a call over a declared limit takes its turn in a queue; nothing is limited until a limit is declared.
 
   ![The Rate limiter section: the window, the longest wait, and a ceiling per model](https://gist.githubusercontent.com/Vensus137/776e4d247aef014e32bceb810fdeae21/raw/410b202cc83345ebaeac891d46d8b23cb58c93c0/rate-limiter.png)
@@ -50,7 +51,7 @@ Updates go through the application's **Discover** tab: switch *Custom plugin ind
 
 ## What lands
 
-The repository is the bundle: behind it stand the packages it names — the panel, the rules, MCP, the OAuth sign-in, the Qoder route, the rate limiter, the team card, the page fetch and its proxy — each its own plugin, so a profile switches off the ones it does not use on the application's own Plugins page. Nothing is fetched from the product's side; what the page shows is read from the profile and the account it names.
+The repository is the bundle: behind it stand the packages it names — the panel, the rules, MCP, the OAuth sign-in, the Qoder route, the media tools, the rate limiter, the team card, the page fetch and its proxy — each its own plugin, so a profile switches off the ones it does not use on the application's own Plugins page. Nothing is fetched from the product's side; what the page shows is read from the profile and the account it names.
 
 ## License
 

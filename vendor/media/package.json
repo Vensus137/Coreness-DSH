@@ -1,0 +1,24 @@
+{
+  "name": "@coreness/media",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Image and video generation over the QwenCloud Token Plan media API: the media tools, the page's model-list route and the live tool-set switches.",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "dsh": "*"
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "~3.18.4"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "*",
+    "@deepseek-ai/dsh-tools": "*"
+  }
+}

@@ -31,7 +31,7 @@ window.__ModuleLoader__.load({
     /** The bundle whose version the rail's title carries; the composition names it. */
     const BUNDLE = '@coreness/dsh';
     /** The package-local chunks beside the entry, applied once each. */
-    const CHUNKS = ['./client.general.js', './client.mcp.js', './client.provider.js', './client.credits.js', './client.gate.js'];
+    const CHUNKS = ['./client.general.js', './client.mcp.js', './client.provider.js', './client.credits.js', './client.gate.js', './client.media.js'];
     /** The locale namespace the visible text is taken from. */
     const NS = 'coreness';
     /* The sheet's own id, in this package's namespace: another package's id would name a second owner of
