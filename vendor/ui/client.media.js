@@ -20,8 +20,9 @@
  * once and refreshes behind it, and only a session that has read nothing yet draws the first-paint frames.
  * A press's word lives in the card's fixed answer strip and never adds or removes a line; the only
  * sentences that come and go are the section's read conditions (a failed route or settings read, an absent
- * row, an unread key state or an unavailable live list), which stand in one block under the section's
- * intro.
+ * or read-only row, an unread key state), which stand in one block under the section's intro. A live-list
+ * failure with a key stored leaves that block alone and says so in the API key card's answer strip; with no
+ * key stored it is not a condition at all — the grey dot and the empty field speak.
  */
 window.__ModuleLoader__.load({
   id: '@coreness/ui',
@@ -45,9 +46,9 @@ window.__ModuleLoader__.load({
 
     /* The section's own words. One namespace, one dictionary; the rail row's label is a thunk so it
        follows the language without a re-registration. Every state the section can answer with has words
-       here: the strip's two press words, the two generation rows, the section's read conditions, and the
-       longer reasons that go to the console's door only. No price, family, capability or live-list count
-       has a word here: the interface does not show them. */
+       here: the strip's two press words, its short live-list word, the two generation rows, the section's
+       read conditions, and the longer reasons that go to the console's door only. No price, family,
+       capability or live-list count has a word here: the interface does not show them. */
     const EN = {
       section: 'Media',
       caption: 'Generate and edit images and video with QwenCloud. Choose the key and the models the agent may use.',
@@ -83,7 +84,7 @@ window.__ModuleLoader__.load({
       'key.notStored': 'The credential store accepted the key but reports it is not set.',
       'key.stillSet': 'The credential store still reports a key is set.',
       'key.readbackFailed': 'The API key state could not be read back after the change.',
-      'live.unavailable': 'Live model list unavailable: {reason}',
+      'live.unavailable': 'Live list unavailable',
       'live.noReason': 'the host gave no reason',
       'fault.write': 'The write did not go through',
       'fault.conflict': 'The settings row changed elsewhere; the write was refused and the row was read again.',
@@ -115,6 +116,16 @@ window.__ModuleLoader__.load({
       const message = typeof error?.message === 'string' && error.message !== '' ? error.message : null;
       const code = typeof error?.code === 'string' && error.code !== '' ? error.code : null;
       return message ?? code ?? fallback;
+    }
+
+    /** Whether the host's live-list answer is a success. */
+    function liveGood(live) {
+      return live !== null && typeof live === 'object' && live.ok === true;
+    }
+
+    /** The host's sentence for a failed live list, or the fallback when it gave none. */
+    function liveReasonOf(live, fallback) {
+      return live !== null && typeof live === 'object' && typeof live.error === 'string' && live.error !== '' ? live.error : fallback;
     }
 
     /** A model list from a settings value: non-empty trimmed ids, in order, once each. */
@@ -295,6 +306,7 @@ window.__ModuleLoader__.load({
             status: 'loading',
             route: null, settings: null, settingsAbsent: false, settingsWritable: false,
             credential: null, credentialNoRef: false,
+            routeKeyConfigured: null,
             readFailed: { route: false, settings: false, credential: false },
             keyDraft: '', busy: null,
             drafts: { image: false, video: false },
@@ -448,9 +460,18 @@ window.__ModuleLoader__.load({
           if (credentialCurrent) {
             if (credentialGot.kind === 'failed') say(t('key.title'), credentialGot.reason);
             else if (credentialGot.kind === 'noref') say(t('key.title'), t('key.noRef'));
+            else if (!liveGood(route.live) && credentialGot.credential.configured === true) {
+              say(t('key.title'), liveReasonOf(route.live, t('live.noReason')));
+            }
           }
           setState((now) => {
-            const next = { ...now, status: 'ready', route, readFailed: { ...now.readFailed, route: false } };
+            const next = {
+              ...now,
+              status: 'ready',
+              route,
+              routeKeyConfigured: credentialCurrent && credentialGot.kind === 'ok' ? credentialGot.credential.configured === true : null,
+              readFailed: { ...now.readFailed, route: false },
+            };
             if (settingsCurrent) {
               if (settingsGot.kind === 'ok') {
                 next.settings = settingsGot.row;
@@ -499,6 +520,7 @@ window.__ModuleLoader__.load({
           if (state.status !== 'ready') return;
           lastRead = {
             route: state.route,
+            routeKeyConfigured: state.routeKeyConfigured,
             settings: state.settings,
             settingsAbsent: state.settingsAbsent,
             settingsWritable: state.settingsWritable,
@@ -720,6 +742,13 @@ window.__ModuleLoader__.load({
         const credentialUsable = routeReady && credential !== null && credential.writable === true && state.readFailed.credential !== true;
         const keyControlsEditable = credentialUsable && state.busy === null;
         const keyConfigured = credential !== null && credential.configured === true;
+        /* A live-list failure speaks only for the credential its route was read beside: after a key save or
+           clear the previous route's live answer cannot stand in for the new credential while the next read
+           is still in flight. */
+        const liveUnavailable = routeReady && keyConfigured && state.routeKeyConfigured === true
+          && state.readFailed.credential !== true
+          && !liveGood(route.live);
+        const liveNote = liveUnavailable ? { tone: 'fault', text: t('live.unavailable') } : null;
         const imageIds = settings !== null ? settings.imageModels : [];
         const videoIds = settings !== null ? settings.videoModels : [];
         const imageEnabled = settings !== null && settings.imageEnabled === true;
@@ -861,7 +890,7 @@ window.__ModuleLoader__.load({
               t('key.title'),
               kit.statusMark(keyMark, { key: 'mark', subject: t('key.title') }),
             ]),
-            answerStrip(state.keyNote),
+            answerStrip(state.keyNote ?? liveNote),
           ]),
           h('div', { key: 'body', className: 'coreness-card-body' }, [
             h('div', { key: 'field', className: 'coreness-field' }, [
@@ -971,14 +1000,6 @@ window.__ModuleLoader__.load({
         if (state.readFailed.credential) {
           conditions.push(conditionLine('credential', state.credentialNoRef ? t('key.noRef') : t('key.unread'), 'fault'));
         }
-        if (routeReady) {
-          const live = route.live;
-          if (live === null || typeof live !== 'object' || live.ok !== true) {
-            const reason = live !== null && typeof live === 'object' && typeof live.error === 'string' && live.error !== '' ? live.error : t('live.noReason');
-            conditions.push(conditionLine('live', t('live.unavailable', { reason }), 'fault'));
-          }
-        }
-
         return h('div', {
           className: 'coreness-still coreness-sectionBody',
           'data-state': routeReady ? 'ready' : state.readFailed.route ? 'failed' : 'ready',
